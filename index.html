@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Paulo Games</title>
+  <meta name="description" content="Portal de jogos de Paulo Felipe" />
+  <meta name="theme-color" content="#413C58" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__content">
+      <p class="eyebrow">Portal de Jogos</p>
+      <h1 class="hero__title">Paulo Games</h1>
+      <p class="hero__text">Escolha um jogo, compartilhe com os amigos e jogue.</p>
+    </div>
+  </header>
+  <main class="app">
+    <section class="toolbar card" aria-labelledby="libraryTitle">
+      <div class="toolbar__top">
+        <div>
+          <h2 id="libraryTitle" class="section-title">Biblioteca</h2>
+          <p class="section-subtitle">Seus jogos disponíveis em um só lugar.</p>
+        </div>
+        <div class="counter" id="resultsCount" aria-live="polite">5 jogos</div>
+      </div>
+      <div class="toolbar__controls">
+        <div class="searchWrap">
+          <label for="searchInput" class="sr-only">Buscar jogo</label>
+          <input id="searchInput" class="input" type="search" placeholder="Buscar por nome ou categoria..." autocomplete="off" />
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria">
+          <button class="filter active" data-filter="todos" type="button" aria-pressed="true">Todos</button>
+          <button class="filter" data-filter="quiz" type="button" aria-pressed="false">Quiz</button>
+          <button class="filter" data-filter="idiomas" type="button" aria-pressed="false">Idiomas</button>
+          <button class="filter" data-filter="história" type="button" aria-pressed="false">História</button>
+          <button class="filter" data-filter="lógica" type="button" aria-pressed="false">Lógica</button>
+        </div>
+      </div>
+    </section>
+    <section class="games" id="gamesGrid" aria-label="Jogos disponíveis" aria-live="polite"></section>
+    <noscript>Ative o JavaScript para visualizar a biblioteca de jogos.</noscript>
+  </main>
+  <template id="gameCardTemplate">
+    <article class="game-card card">
+      <div class="game-card__top">
+        <div class="game-card__badge"></div>
+        <div class="game-card__players"></div>
+      </div>
+      <div class="game-card__body">
+        <h3 class="game-card__title"></h3>
+        <p class="game-card__desc"></p>
+        <div class="game-card__meta"></div>
+      </div>
+      <div class="game-card__footer">
+        <a class="btn btn-primary game-card__link" target="_blank" rel="noopener noreferrer">Jogar</a>
+      </div>
+    </article>
+  </template>
+  <script src="./script.js" defer></script>
+</body>
+</html>
