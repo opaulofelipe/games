@@ -316,5 +316,86 @@ service cloud.firestore {
       }
     }
 
+    // Cara a Cara: two players, private characters and first confirmed guess.
+    match /caraCaraLiveRooms/{code} {
+      function signed() { return request.auth != null; }
+      function me() { return request.auth.uid; }
+      function old() { return resource.data; }
+      function next() { return request.resource.data; }
+      function only(fields) { return next().diff(old()).affectedKeys().hasOnly(fields); }
+      function member() { return me() in old().ids; }
+      function other() { return old().ids[0] == me() ? old().ids[1] : old().ids[0]; }
+      function validName(n) { return n is string && n.size() > 0 && n.size() <= 24; }
+      function validCard(n) { return n is int && n >= 0 && n < 32; }
+      function secretPath(id) { return /databases/$(database)/documents/caraCaraLiveRooms/$(code)/secrets/$(id); }
+      function readyShape() {
+        return next().ready is map && next().ready.diff(old().ready).affectedKeys().hasOnly([me()])
+          && next().ready[me()] == true && !(me() in old().ready);
+      }
+      function join() {
+        return old().phase == 'lobby' && old().ids.size() == 1 && !member()
+          && only(['ids','players','phase'])
+          && next().ids == old().ids.concat([me()])
+          && next().players.diff(old().players).affectedKeys().hasOnly([me()])
+          && next().players.keys().toSet() == next().ids.toSet()
+          && validName(next().players[me()]) && next().phase == 'setup';
+      }
+      function draw() {
+        return member() && old().phase == 'setup' && only(['ready','phase']) && readyShape()
+          && getAfter(secretPath(me())).data.round == old().round
+          && validCard(getAfter(secretPath(me())).data.card)
+          && ((next().ready.size() == 1 && next().phase == 'setup')
+          || (next().ready.size() == 2 && next().phase == 'playing'));
+      }
+      function guess() {
+        return member() && old().phase == 'playing'
+          && only(['phase','guess','guesser']) && next().phase == 'guess'
+          && validCard(next().guess) && next().guesser == me();
+      }
+      function resolve() {
+        let secret = get(secretPath(me())).data;
+        return member() && old().phase == 'guess' && old().guesser != me()
+          && secret.round == old().round && only(['phase','winner','ready','revealed'])
+          && next().phase == 'finished' && next().ready == {}
+          && next().revealed == secret.card
+          && next().winner == (old().guess == secret.card ? other() : me());
+      }
+      function rematch() {
+        return member() && old().phase == 'finished'
+          && ((only(['ready']) && readyShape() && next().ready.size() == 1)
+          || (old().ready.size() == 1 && !(me() in old().ready)
+            && only(['ready','phase','round','guesser','guess','winner','revealed'])
+            && next().ready == {} && next().phase == 'setup' && next().round == old().round + 1
+            && next().guesser == '' && next().guesser == ''
+            && next().guess == -1 && next().winner == '' && next().revealed == -1));
+      }
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && next().keys().hasAll(['host','ids','players','phase','round','ready','guesser','guess','winner','revealed'])
+        && next().keys().hasOnly(['host','ids','players','phase','round','ready','guesser','guess','winner','revealed'])
+        && next().host == me() && next().ids == [me()] && next().players.keys().hasOnly([me()])
+        && validName(next().players[me()]) && next().phase == 'lobby' && next().round == 1
+        && next().ready == {} && next().guesser == '' && next().guesser == ''
+        && next().guess == -1 && next().winner == '' && next().revealed == -1;
+      allow update: if signed() && (join() || draw() || guess() || resolve() || rematch());
+      allow delete: if signed() && member();
+
+      match /secrets/{id} {
+        function room() { return get(/databases/$(database)/documents/caraCaraLiveRooms/$(code)).data; }
+        function roomAfter() { return getAfter(/databases/$(database)/documents/caraCaraLiveRooms/$(code)).data; }
+        allow get: if request.auth != null && request.auth.uid == id && id in room().ids;
+        allow list: if false;
+        allow create, update: if request.auth != null && request.auth.uid == id
+          && id in room().ids && room().phase == 'setup' && !(id in room().ready)
+          && request.resource.data.keys().hasAll(['round','card'])
+          && request.resource.data.keys().hasOnly(['round','card'])
+          && request.resource.data.round == room().round && request.resource.data.card is int
+          && request.resource.data.card >= 0 && request.resource.data.card < 32
+          && roomAfter().ready[id] == true;
+        allow delete: if false;
+      }
+    }
+
   }
 }
