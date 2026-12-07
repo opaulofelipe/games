@@ -1,5 +1,4 @@
 "use strict";
-// Para adicionar novos jogos, inclua outro objeto nesta lista.
 const games = [
   {
     name: "CinemaBattle",
@@ -42,64 +41,57 @@ const games = [
     url: "https://opaulofelipe.github.io/cienciashumanas/"
   }
 ];
-const gamesGrid = document.getElementById("gamesGrid");
-const searchInput = document.getElementById("searchInput");
-const filtersWrap = document.getElementById("filters");
-const resultsCount = document.getElementById("resultsCount");
-const template = document.getElementById("gameCardTemplate");
-let activeFilter = "todos";
-let searchTerm = "";
-function normalize(text) {
-  return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+const coverFiles = ["cinema.svg","lexi.svg","ordene.svg","cara.svg","humanas.svg"];
+const grid=document.getElementById("gamesGrid");
+const search=document.getElementById("searchInput");
+const filters=document.getElementById("filters");
+const count=document.getElementById("resultsCount");
+const template=document.getElementById("gameCardTemplate");
+let active="todos";
+const normalize=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const copy={
+ "CinemaBattle":"Descubra o filme através das pistas.",
+ "Lexi":"Acerte palavras de diferentes idiomas.",
+ "Ordene":"Organize os itens na sequência certa.",
+ "Cara a Cara":"Descubra a personalidade misteriosa.",
+ "Ciências Humanas":"Desvende temas históricos pelas dicas."
+};
+function setFilter(value){
+ active=value;
+ for(const b of filters.querySelectorAll("button")){
+  const selected=b.dataset.filter===value;
+  b.classList.toggle("active",selected);
+  b.setAttribute("aria-pressed",String(selected));
+ }
 }
-function createMetaPill(text) {
-  const span = document.createElement("span");
-  span.className = "meta-pill";
-  span.textContent = text;
-  return span;
+function render(){
+ const term=normalize(search.value.trim());
+ const selected=games.map((game,index)=>({game,index})).filter(({game})=>{
+  const match=active==="todos"||normalize(game.category)===normalize(active)||game.tags.some(t=>normalize(t)===normalize(active));
+  return match&&normalize([game.name,game.category,game.description,...game.tags].join(" ")).includes(term);
+ });
+ count.textContent=selected.length+" "+(selected.length===1?"jogo":"jogos");
+ grid.replaceChildren();
+ if(!selected.length){
+  const empty=document.createElement("div");empty.className="empty-state";
+  const p=document.createElement("p");p.textContent="Nenhum jogo encontrado.";
+  const button=document.createElement("button");button.type="button";button.textContent="Mostrar todos";
+  button.addEventListener("click",()=>{search.value="";setFilter("todos");render();search.focus()});
+  empty.append(p,button);grid.append(empty);return;
+ }
+ for(const {game,index} of selected){
+  const fragment=template.content.cloneNode(true);
+  const link=fragment.querySelector("a");link.href=game.url;link.setAttribute("aria-label","Jogar "+game.name+" (abre em outra aba)");
+  const img=fragment.querySelector("img");img.src="./covers/"+coverFiles[index];
+  fragment.querySelector(".cover-index").textContent=String(index+1).padStart(2,"0");
+  fragment.querySelector(".game-card__badge").textContent=game.category;
+  fragment.querySelector(".game-card__title").textContent=game.name;
+  fragment.querySelector(".game-card__desc").textContent=copy[game.name]||game.description;
+  fragment.querySelector(".game-card__players").textContent=game.players;
+  grid.append(fragment);
+ }
 }
-function renderGames() {
-  const filtered = games.filter(game => {
-    const matchesFilter = activeFilter === "todos" || normalize(game.category) === normalize(activeFilter) || game.tags.some(tag => normalize(tag) === normalize(activeFilter));
-    const haystack = normalize([game.name, game.category, game.description, ...game.tags].join(" "));
-    return matchesFilter && haystack.includes(normalize(searchTerm));
-  });
-  gamesGrid.replaceChildren();
-  resultsCount.textContent = `${filtered.length} jogo${filtered.length !== 1 ? "s" : ""}`;
-  if (!filtered.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = "Nenhum jogo encontrado com esse filtro.";
-    gamesGrid.appendChild(empty);
-    return;
-  }
-  filtered.forEach(game => {
-    const fragment = template.content.cloneNode(true);
-    fragment.querySelector(".game-card__badge").textContent = game.category;
-    fragment.querySelector(".game-card__players").textContent = game.players;
-    fragment.querySelector(".game-card__title").textContent = game.name;
-    fragment.querySelector(".game-card__desc").textContent = game.description;
-    const meta = fragment.querySelector(".game-card__meta");
-    game.tags.forEach(tag => meta.appendChild(createMetaPill(tag)));
-    const link = fragment.querySelector(".game-card__link");
-    link.href = game.url;
-    link.setAttribute("aria-label", `Jogar ${game.name} (abre em outra aba)`);
-    gamesGrid.appendChild(fragment);
-  });
-}
-filtersWrap.addEventListener("click", event => {
-  const btn = event.target.closest(".filter");
-  if (!btn) return;
-  filtersWrap.querySelectorAll(".filter").forEach(filterBtn => {
-    const selected = filterBtn === btn;
-    filterBtn.classList.toggle("active", selected);
-    filterBtn.setAttribute("aria-pressed", String(selected));
-  });
-  activeFilter = btn.dataset.filter;
-  renderGames();
-});
-searchInput.addEventListener("input", event => {
-  searchTerm = event.target.value.trim();
-  renderGames();
-});
-renderGames();
+filters.addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(b){setFilter(b.dataset.filter);render()}});
+search.addEventListener("input",render);
+render();
