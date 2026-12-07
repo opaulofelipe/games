@@ -397,5 +397,96 @@ service cloud.firestore {
       }
     }
 
+    // Cara a Cara: two players, private characters and shared 16-card board and server-timed alternating turns.
+    match /caraCaraTimedRooms/{code} {
+      function signed() { return request.auth != null; }
+      function me() { return request.auth.uid; }
+      function old() { return resource.data; }
+      function next() { return request.resource.data; }
+      function only(fields) { return next().diff(old()).affectedKeys().hasOnly(fields); }
+      function member() { return me() in old().ids; }
+      function other() { return old().ids[0] == me() ? old().ids[1] : old().ids[0]; }
+      function validName(n) { return n is string && n.size() > 0 && n.size() <= 24; }
+      function validDeck(d) {
+        return d is list && d.size() == 16 && d.toSet().size() == 16
+          && d.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]);
+      }
+      function validCard(n) { return n is int && n in old().deck; }
+      function secretPath(id) { return /databases/$(database)/documents/caraCaraTimedRooms/$(code)/secrets/$(id); }
+      function readyShape() {
+        return next().ready is map && next().ready.diff(old().ready).affectedKeys().hasOnly([me()])
+          && next().ready[me()] == true && !(me() in old().ready);
+      }
+      function join() {
+        return old().phase == 'lobby' && old().ids.size() == 1 && !member()
+          && only(['ids','players','phase','deck'])
+          && next().ids == old().ids.concat([me()])
+          && next().players.diff(old().players).affectedKeys().hasOnly([me()])
+          && next().players.keys().toSet() == next().ids.toSet()
+          && validName(next().players[me()]) && next().phase == 'setup' && validDeck(next().deck);
+      }
+      function draw() {
+        return member() && old().phase == 'setup' && only(['ready','phase','turn','turnStarted']) && readyShape()
+          && getAfter(secretPath(me())).data.round == old().round
+          && validCard(getAfter(secretPath(me())).data.card)
+          && ((next().ready.size() == 1 && next().phase == 'setup' && next().turn == '' && next().turnStarted == null)
+          || (next().ready.size() == 2 && next().phase == 'playing' && next().turn == old().ids[(old().round - 1) % 2] && next().turnStarted == request.time));
+      }
+      function advanceTurn() {
+        return member() && old().phase == 'playing' && only(['turn','turnStarted'])
+          && request.time >= old().turnStarted + duration.value(60,'s')
+          && next().turn == (old().turn == old().ids[0] ? old().ids[1] : old().ids[0])
+          && next().turnStarted == request.time;
+      }
+      function guess() {
+        return member() && old().phase == 'playing'
+          && only(['phase','guess','guesser']) && next().phase == 'guess'
+          && validCard(next().guess) && next().guesser == me();
+      }
+      function resolve() {
+        let secret = get(secretPath(me())).data;
+        return member() && old().phase == 'guess' && old().guesser != me()
+          && secret.round == old().round && only(['phase','winner','ready','revealed'])
+          && next().phase == 'finished' && next().ready == {}
+          && next().revealed == secret.card
+          && next().winner == (old().guess == secret.card ? other() : me());
+      }
+      function rematch() {
+        return member() && old().phase == 'finished'
+          && ((only(['ready']) && readyShape() && next().ready.size() == 1)
+          || (old().ready.size() == 1 && !(me() in old().ready)
+            && only(['ready','phase','round','guesser','guess','winner','revealed','deck','turn','turnStarted'])
+            && next().ready == {} && next().phase == 'setup' && next().round == old().round + 1 && validDeck(next().deck) && next().deck.toSet() != old().deck.toSet() && next().turn == '' && next().turnStarted == null
+            && next().guesser == ''
+            && next().guess == -1 && next().winner == '' && next().revealed == -1));
+      }
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && next().keys().hasAll(['host','ids','players','phase','round','ready','guesser','guess','winner','revealed','deck','turn','turnStarted'])
+        && next().keys().hasOnly(['host','ids','players','phase','round','ready','guesser','guess','winner','revealed','deck','turn','turnStarted'])
+        && next().host == me() && next().ids == [me()] && next().players.keys().hasOnly([me()])
+        && validName(next().players[me()]) && next().phase == 'lobby' && next().round == 1 && next().deck == [] && next().turn == '' && next().turnStarted == null
+        && next().ready == {} && next().guesser == ''
+        && next().guess == -1 && next().winner == '' && next().revealed == -1;
+      allow update: if signed() && (join() || draw() || advanceTurn() || guess() || resolve() || rematch());
+      allow delete: if signed() && member();
+
+      match /secrets/{id} {
+        function room() { return get(/databases/$(database)/documents/caraCaraTimedRooms/$(code)).data; }
+        function roomAfter() { return getAfter(/databases/$(database)/documents/caraCaraTimedRooms/$(code)).data; }
+        allow get: if request.auth != null && request.auth.uid == id && id in room().ids;
+        allow list: if false;
+        allow create, update: if request.auth != null && request.auth.uid == id
+          && id in room().ids && room().phase == 'setup' && !(id in room().ready)
+          && request.resource.data.keys().hasAll(['round','card'])
+          && request.resource.data.keys().hasOnly(['round','card'])
+          && request.resource.data.round == room().round && request.resource.data.card is int
+          && request.resource.data.card in room().deck
+          && roomAfter().ready[id] == true;
+        allow delete: if false;
+      }
+    }
+
   }
 }
