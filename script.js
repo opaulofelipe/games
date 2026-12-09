@@ -39,10 +39,18 @@ const games = [
     tags: ["história", "dicas", "conhecimento"],
     description: "Jogo de dicas voltado para conteúdos de humanas e temas históricos.",
     url: "https://opaulofelipe.github.io/cienciashumanas/"
+  },
+  {
+    name: "Cara a Cara — Ilustrado",
+    category: "Lógica",
+    players: "2 jogadores · Online",
+    tags: ["lógica", "dedução", "personagens", "ilustrado", "quemvecara", "online", "local"],
+    description: "Descubra o personagem ilustrado do adversário eliminando as cartas.",
+    url: "https://opaulofelipe.github.io/quemvecara/"
   }
 ];
 
-const coverFiles = ["cinema.svg","lexi.svg","ordene.svg","cara.svg","humanas.svg"];
+const coverFiles = ["cinema.svg","lexi.svg","ordene.svg","cara.svg","humanas.svg","quemvecara.svg"];
 const grid=document.getElementById("gamesGrid");
 const search=document.getElementById("searchInput");
 const filters=document.getElementById("filters");
@@ -55,7 +63,8 @@ const copy={
  "Lexi":"Acerte palavras de diferentes idiomas.",
  "Ordene":"Organize os itens na sequência certa.",
  "Cara a Cara":"Descubra a personalidade misteriosa.",
- "Ciências Humanas":"Desvende temas históricos pelas dicas."
+ "Ciências Humanas":"Desvende temas históricos pelas dicas.",
+ "Cara a Cara — Ilustrado":"Descubra o personagem misterioso."
 };
 function setFilter(value){
  active=value;
