@@ -1,6 +1,31 @@
 "use strict";
 const games = [
   {
+    name: "GeoGame",
+    category: "Geografia",
+    players: "1–6 jogadores",
+    tags: ["geografia", "localização", "globo", "multiplayer local"],
+    description: "Descubra lugares do mundo pelas pistas e marque sua localização no globo.",
+    url: "./geogame/"
+  },
+  {
+    name: "Onde no Rio?",
+    category: "Geografia",
+    players: "1 jogador",
+    tags: ["geografia", "rio de janeiro", "street view", "localização"],
+    description: "Explore imagens em 360° e descubra em que lugar da cidade você está.",
+    url: "./riodejaneiro/"
+  },
+  {
+    name: "Imaginando",
+    category: "Criatividade",
+    players: "Local ou online",
+    tags: ["criatividade", "dicas", "palavras", "multiplayer"],
+    description: "Escolha até cinco símbolos como pistas e desafie os outros a descobrir a palavra.",
+    url: "./imaginando/"
+  },
+
+  {
     name: "CinemaBattle",
     category: "Quiz",
     players: "Solo ou 2–6 online",
@@ -50,7 +75,7 @@ const games = [
   }
 ];
 
-const coverFiles = ["cinema.svg","lexi.svg","ordene.svg","cara.svg","humanas.svg","quemvecara.svg"];
+const coverFiles = ["geogame.svg","riodejaneiro.svg","imaginando.svg","cinema.svg","lexi.svg","ordene.svg","cara.svg","humanas.svg","quemvecara.svg"];
 const grid=document.getElementById("gamesGrid");
 const search=document.getElementById("searchInput");
 const filters=document.getElementById("filters");
@@ -59,6 +84,9 @@ const template=document.getElementById("gameCardTemplate");
 let active="todos";
 const normalize=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const copy={
+ "GeoGame":"Descubra lugares e histórias pelo globo.",
+ "Onde no Rio?":"Explore a cidade e acerte o local.",
+ "Imaginando":"Transforme símbolos em pistas para descobrir palavras.",
  "CinemaBattle":"Descubra o filme através das pistas.",
  "Lexi":"Acerte palavras de diferentes idiomas.",
  "Ordene":"Organize os itens na sequência certa.",
