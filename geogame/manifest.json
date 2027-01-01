@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "GeoGame — Desafios do Mundo",
+  "short_name": "GeoGame",
+  "description": "Descubra 300 lugares, recordes, histórias e tradições ao redor do mundo.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100d0b",
+  "theme_color": "#1b110c",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/opaulofelipe/geogame/main/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

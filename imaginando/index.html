@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff9ed">
+<title>Pictô • Uma palavra, até cinco dicas</title>
+<meta name="description" content="Escolha até cinco símbolos e desafie seus amigos a descobrir a palavra. Jogue no mesmo aparelho ou crie uma sala online.">
+<link rel="icon" href="marca.svg">
+<link rel="stylesheet" href="style.css?v=247dicas">
+<script defer src="firebase-config.js"></script>
+<script defer src="jogo.js?v=247dicas"></script>
+<script defer src="online.js?v=247dicas"></script>
+<script defer src="app.js?v=247dicas"></script>
+</head>
+<body>
+<header><div class="brand"><img src="marca.svg" alt="">Pictô</div>
+<nav><span id="connection" hidden></span><button type="button" data-a="help" class="light help"><span>?</span> Como jogar</button><button class="light" data-a="exit" id="exit" hidden>Sair</button></nav></header>
+<main id="app" tabindex="-1"><p>Preparando as cartas…</p><noscript>Ative o JavaScript para jogar.</noscript></main>
+<dialog id="dialog" aria-labelledby="heading"></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

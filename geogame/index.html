@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b110c" />
+  <meta name="description" content="Descubra lugares, histórias e tradições ao redor do mundo em uma disputa de localização." />
+  <title>GeoGame — Desafios do Mundo</title>
+
+  <link rel="manifest" href="./manifest.json?v=8" />
+  <link rel="icon" href="https://raw.githubusercontent.com/opaulofelipe/geogame/main/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/opaulofelipe/geogame/main/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./style.css?v=10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GeoGame" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body>
+  <main id="app">
+    <section class="view clue-view setup-view" id="setupScreen" aria-labelledby="setupTitle">
+      <div class="clue-backdrop" aria-hidden="true"></div>
+      <div class="setup-shell">
+        <header class="app-header">
+          <a class="brand" href="./" aria-label="GeoGame — início">
+            <span class="brand-mark" aria-hidden="true">◉</span>
+            <span>GeoGame</span>
+          </a>
+        </header>
+
+        <section class="setup-card">
+          <div class="setup-heading">
+            <span class="setup-kicker">Partida local</span>
+            <h1 id="setupTitle">Quem vai jogar?</h1>
+            <p>Adicione de 1 a 6 jogadores. Cada participante recebe uma cor fixa para marcar seus palpites no globo.</p>
+          </div>
+
+          <div class="player-setup-list" id="playerSetupList"></div>
+
+          <div class="setup-actions">
+            <button class="btn btn-quiet setup-add" id="btnAddPlayer" type="button">+ Adicionar jogador</button>
+            <button class="btn btn-primary setup-start" id="btnStartGame" type="button" disabled>
+              <span>Começar jogo</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <p class="setup-status" id="setupStatus">Carregando cartas…</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="view clue-view" id="clueScreen" aria-labelledby="clueTitle" hidden>
+      <div class="clue-backdrop" aria-hidden="true"></div>
+
+      <div class="clue-shell">
+        <header class="app-header">
+          <a class="brand" href="./" aria-label="GeoGame — início">
+            <span class="brand-mark" aria-hidden="true">◉</span>
+            <span>GeoGame</span>
+          </a>
+
+          <div class="header-actions">
+            <span class="round-progress" id="cardProgress">Preparando cartas…</span>
+            <button class="menu-btn" type="button" data-score-menu aria-label="Abrir placar">☰</button>
+          </div>
+        </header>
+
+        <article class="game-card" aria-live="polite">
+          <figure class="card-visual">
+            <div class="image-skeleton" id="imageSkeleton" aria-hidden="true"></div>
+            <img id="clueImage" alt="" fetchpriority="high" decoding="async" />
+            <div class="image-fallback" id="imageFallback" hidden>
+              <span aria-hidden="true">◒</span>
+              <p>A imagem não pôde ser carregada.</p>
+            </div>
+            <figcaption>
+              <a id="imageSource" href="#" target="_blank" rel="noopener noreferrer">
+                Imagem e licença · Wikimedia Commons
+              </a>
+            </figcaption>
+          </figure>
+
+          <div class="card-content">
+            <h1 id="clueTitle">Carregando a primeira carta…</h1>
+
+            <div class="card-actions">
+              <button class="btn btn-primary" id="btnToGlobe" type="button" disabled>
+                <span>Ir para o globo</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button class="btn btn-quiet" id="btnSkipCard" type="button" disabled>Trocar carta</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view globe-view" id="globeScreen" aria-labelledby="globeInstruction" hidden>
+      <div id="globeViz" aria-label="Globo interativo para escolher um local"></div>
+
+      <header class="globe-header">
+        <div class="globe-left-actions">
+          <button class="icon-btn" id="btnBackCard" type="button" aria-label="Rever a carta">
+            <span aria-hidden="true">←</span>
+            <span>Rever carta</span>
+          </button>
+          <button class="menu-btn menu-btn-dark" type="button" data-score-menu aria-label="Abrir placar">☰</button>
+        </div>
+        <span class="round-progress round-progress-dark" id="globeProgress">Preparando cartas…</span>
+      </header>
+
+      <aside class="guess-panel" aria-live="polite">
+        <div class="guess-heading">
+          <div>
+            <span class="eyebrow">Vez de</span>
+            <h2 class="player-turn" id="globeInstruction">
+              <span class="current-player-dot" id="currentPlayerDot" aria-hidden="true"></span>
+              <span id="currentPlayerName">Jogador</span>
+            </h2>
+          </div>
+          <div class="turn-counter">
+            <span>Palpite</span>
+            <strong id="turnCounter">1/1</strong>
+          </div>
+        </div>
+
+        <p class="guess-status" id="guessStatus">Gire o globo e marque seu palpite.</p>
+
+        <div class="reveal" id="revealBox" hidden>
+          <span class="eyebrow">Resposta</span>
+          <strong id="revealTitle">—</strong>
+          <p id="revealText">—</p>
+          <div class="round-results" id="roundResults"></div>
+        </div>
+
+        <div class="guess-actions">
+          <button class="btn btn-primary" id="btnConfirm" type="button" disabled>Confirmar palpite</button>
+          <button class="btn btn-secondary" id="btnNext" type="button" hidden>Próxima carta</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="score-backdrop" id="scoreBackdrop" hidden></div>
+  <aside class="score-drawer" id="scoreDrawer" aria-labelledby="scoreTitle" hidden>
+    <div class="score-drawer-header">
+      <div>
+        <span class="eyebrow">Partida</span>
+        <h2 id="scoreTitle">Pontuação</h2>
+      </div>
+      <button class="drawer-close" id="btnCloseScore" type="button" aria-label="Fechar placar">×</button>
+    </div>
+
+    <div class="scoreboard-list" id="scoreboardList"></div>
+
+    <div class="score-rule">
+      <strong>Como pontua</strong>
+      <p>Até 300 km: 10 pontos. De 300 a 3.000 km: queda proporcional. A partir de 3.000 km: 0 ponto. Se todos os jogadores zerarem, quem chegar mais perto recebe 3 pontos de bônus (em caso de empate na distância, todos os empatados recebem 3 pontos).</p>
+    </div>
+
+    <button class="btn btn-danger" id="btnResetScore" type="button">Resetar pontuação</button>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://unpkg.com/globe.gl@2.33.2/dist/globe.gl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script src="./app.js?v=12"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+          .catch((error) => console.warn("Service Worker não registrado:", error));
+      });
+    }
+  </script>
+</body>
+</html>
